@@ -172,7 +172,7 @@ try {
     assert.equal((sitemap.match(/<loc>/g) || []).length, 10);
     assert.equal(
       await page.locator('meta[property="og:image"]').getAttribute("content"),
-      canonical + "share.png",
+      canonical + "share.png?v=3",
     );
   }
   const image = await (await page.request.get(base + "/share.png")).body();

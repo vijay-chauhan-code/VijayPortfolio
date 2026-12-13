@@ -1,47 +1,58 @@
-﻿import { ImageResponse } from "next/og";
+﻿import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
 import { person } from "@/data/profile";
+
 export const dynamic = "force-static";
-export function GET() {
+
+export async function GET() {
+  const photo = await readFile(join(process.cwd(), "public/images/profile.jpg"));
+  const column = {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    width: 250,
+    fontSize: 36,
+    letterSpacing: -1.5,
+    lineHeight: 1.15,
+  };
+
   return new ImageResponse(
     <div
       style={{
         display: "flex",
         width: "100%",
         height: "100%",
-        padding: 86,
-        background: "linear-gradient(125deg,#070911 35%,#2a205c)",
+        padding: "0 32px",
+        background: "linear-gradient(125deg,#070911 20%,#2a205c)",
         color: "#fafaff",
         alignItems: "center",
         justifyContent: "space-between",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 28, letterSpacing: 6, color: "#b4a5ff" }}>
+      {/* Keep text outside the central 630px used by square thumbnails. */}
+      <div style={column}>
+        <div style={{ fontSize: 18, color: "#b9abff", letterSpacing: 4, marginBottom: 12 }}>
           PORTFOLIO
         </div>
-        <div style={{ fontSize: 92, letterSpacing: -5, marginTop: 36 }}>
-          {person.name}
-        </div>
-        <div style={{ fontSize: 48, color: "#b4a5ff" }}>{person.role}</div>
-        <div style={{ fontSize: 28, marginTop: 68 }}>
-          React.js · Next.js · JavaScript
-        </div>
+        <div style={{ whiteSpace: "nowrap", fontWeight: 700 }}>{person.name}</div>
       </div>
-      <div
-        style={{
-          display: "flex",
-          width: 300,
-          height: 300,
-          borderRadius: 150,
-          border: "4px solid #a894ff",
-          fontSize: 126,
-          letterSpacing: -10,
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#181534",
-        }}
-      >
-        VC
+      <div style={{
+        display: "flex", alignItems: "center", justifyContent: "center",
+        width: 536, height: 536, borderRadius: "50%",
+        border: "2px solid #7765bb", background: "#9984ff16",
+      }}>
+        {/* ImageResponse renders the embedded JPEG directly. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`data:image/jpeg;base64,${photo.toString("base64")}`}
+          alt={person.name}
+          width={494}
+          height={494}
+          style={{ borderRadius: "50%", border: "6px solid #aa98ff" }}
+        />
+      </div>
+      <div style={{ ...column, alignItems: "flex-end", textAlign: "right", fontSize: 39 }}>
+        {person.role}
       </div>
     </div>,
     { width: 1200, height: 630 },

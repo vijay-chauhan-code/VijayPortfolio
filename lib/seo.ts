@@ -14,10 +14,15 @@ function origin(value: string) {
     throw new Error("NEXT_PUBLIC_SITE_URL must be a public HTTP(S) origin");
   return url.origin;
 }
-export const site = configured ? origin(configured) : undefined;
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+export const site = configured
+  ? origin(configured)
+  : productionHost
+    ? origin("https://" + productionHost)
+    : undefined;
 export const title = person.name + " | " + person.role + " Portfolio";
 export const description =
-  "Explore Vijay Chauhan's professional portfolio featuring React.js, Next.js, full-stack development projects, real-world internship experience, responsive web development, and professional business websites.";
+  "Vijay Chauhan is a full stack developer in Gujarat, India. Explore his React and Next.js projects, work at Simplifyte and Java and Spring Boot applications.";
 export function pageMetadata(
   path: string,
   title: string,
@@ -27,7 +32,8 @@ export function pageMetadata(
   const images = site
     ? [
         {
-          url: site + "/share.png",
+          url: site + "/share.png?v=3",
+          type: "image/png",
           width: 1200,
           height: 630,
           alt: person.name + " — " + person.role,
@@ -36,6 +42,7 @@ export function pageMetadata(
     : undefined;
   return {
     title,
+    authors: [{ name: person.name }],
     description,
     alternates: url ? { canonical: url } : undefined,
     openGraph: {
@@ -59,6 +66,7 @@ export const profile = {
     "@type": "Person",
     name: person.name,
     jobTitle: person.role,
+    image: site ? site + "/images/profile.jpg" : undefined,
     url: site,
     sameAs: [person.github, person.linkedin],
     knowsAbout: [
