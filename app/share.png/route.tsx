@@ -23,7 +23,7 @@ export async function GET() {
         width: "100%",
         height: "100%",
         padding: "0 32px",
-        background: "linear-gradient(125deg,#070911 20%,#2a205c)",
+        background: "linear-gradient(90deg,#0b0b19 25%,#201941 75%)",
         color: "#fafaff",
         alignItems: "center",
         justifyContent: "space-between",
@@ -37,19 +37,22 @@ export async function GET() {
         <div style={{ whiteSpace: "nowrap", fontWeight: 700 }}>{person.name}</div>
       </div>
       <div style={{
-        display: "flex", alignItems: "center", justifyContent: "center",
-        width: 536, height: 536, borderRadius: "50%",
-        border: "2px solid #7765bb", background: "#9984ff16",
+        display: "flex", position: "relative", overflow: "hidden",
+        width: 630, height: 630, flexShrink: 0,
       }}>
         {/* ImageResponse renders the embedded JPEG directly. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`data:image/jpeg;base64,${photo.toString("base64")}`}
           alt={person.name}
-          width={494}
-          height={494}
-          style={{ borderRadius: "50%", border: "6px solid #aa98ff" }}
+          width={1320}
+          height={1320}
+          style={{ position: "absolute", left: -345, top: -110 }}
         />
+        <div style={{
+          position: "absolute", width: "100%", height: "100%",
+          background: "linear-gradient(90deg,#0b0b19 0%,#0b0b1900 20%,#20194100 80%,#201941 100%)",
+        }} />
       </div>
       <div style={{ ...column, alignItems: "flex-end", textAlign: "right", fontSize: 39 }}>
         {person.role}

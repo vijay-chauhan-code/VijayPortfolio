@@ -32,7 +32,7 @@ export function pageMetadata(
   const images = site
     ? [
         {
-          url: site + "/share.png?v=3",
+          url: site + "/share.png?v=4",
           type: "image/png",
           width: 1200,
           height: 630,
