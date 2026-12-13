@@ -1,0 +1,47 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="-270 -270 540 540">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .outer { animation: orbit 75s linear infinite; }
+  .middle { animation: orbit 54s linear infinite reverse; }
+  .inner { animation: orbit 36s linear infinite; }
+  .tile { animation: float 6s ease-in-out infinite; }
+  .next { animation-delay: -2s; }
+  .js { animation-delay: -4s; }
+  .tailwind { animation-delay: -1s; }
+  .arrival { transform-box: fill-box; transform-origin: center; animation: arrive .65s cubic-bezier(.2,.75,.3,1) backwards; }
+  .next .arrival { animation-delay: .1s; }
+  .tailwind .arrival { animation-delay: .2s; }
+  .js .arrival { animation-delay: .3s; }
+}
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes float {
+  0%,100% { transform: translateY(4px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: scale(.74) translateY(12px); }
+}
+</style>
+<defs>
+<linearGradient id="tile" x2=".35" y2="1"><stop stop-color="#282941"/><stop offset="1" stop-color="#0b0d1b"/></linearGradient>
+<linearGradient id="edge" x2=".82" y2="1"><stop stop-color="#eeeaff"/><stop offset=".28" stop-color="#9461ff"/><stop offset=".55" stop-color="#383071"/><stop offset=".85" stop-color="#676bff"/><stop offset="1" stop-color="#bbbaff"/></linearGradient>
+<linearGradient id="letters" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#e8ddff"/><stop offset="1" stop-color="#9683ff"/></linearGradient>
+<radialGradient id="disc" cx=".48" cy=".56" r=".58"><stop stop-color="#101128"/><stop offset=".65" stop-color="#181437"/><stop offset=".85" stop-color="#302068"/><stop offset="1" stop-color="#9067fc"/></radialGradient>
+<filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<g fill="none" stroke="#9383ed">
+<circle r="229" opacity=".28"/><circle class="middle" r="191" stroke-dasharray="3 7" opacity=".56"/><circle r="159" opacity=".4"/>
+<circle r="136" stroke="#703fff" stroke-width="20" filter="url(#blur)"/>
+<circle r="144" stroke="url(#edge)" opacity=".6"/><circle class="inner" r="144" stroke="#d6cdff" stroke-width="2" stroke-dasharray="47 405.39" stroke-linecap="round"/>
+<circle r="135" stroke="url(#edge)" stroke-width="3" fill="url(#disc)"/>
+<circle r="130" opacity=".32"/>
+</g>
+<path fill="url(#letters)" transform="translate(-2 0) skewX(-10)" d="M-94-45h27l22 62 22-62H4l-36 90h-27z M92-25 72-11C60-33 26-26 26 0s34 33 46 11l20 14C70 65 0 49 0 0S70-65 92-25"/>
+<g class="outer"><circle cx="-225" cy="42" r="5" fill="#885cff" stroke="#c6afff"/><circle cx="194" cy="-122" r="5" fill="#885cff" stroke="#c6afff"/><circle cx="97" cy="207" r="5" fill="#885cff" stroke="#c6afff"/></g>
+<g class="middle"><circle cx="0" cy="-191" r="5" fill="#885cff" stroke="#c6afff"/><circle cx="-148" cy="-120" r="5" fill="#885cff" stroke="#c6afff"/></g>
+<g class="inner"><circle cx="-51" cy="151" r="5" fill="#885cff" stroke="#c6afff"/><circle cx="159" cy="-4" r="5" fill="#885cff" stroke="#c6afff"/></g>
+<g class="tile react"><g class="arrival"><g transform="translate(-164 -153) rotate(-10)"><rect x="-32" y="-32" width="64" height="64" rx="17" fill="url(#tile)" stroke="#565477"/><g stroke="#5de2ff" fill="none" stroke-width="1.8"><ellipse rx="22" ry="8" transform="rotate(0)"/><ellipse rx="22" ry="8" transform="rotate(60)"/><ellipse rx="22" ry="8" transform="rotate(120)"/></g><circle r="4" fill="#5de2ff"/></g></g></g>
+<g class="tile next"><g class="arrival"><g transform="translate(188 -37) rotate(9)"><rect x="-32" y="-32" width="64" height="64" rx="17" fill="url(#tile)" stroke="#565477"/><circle r="21" fill="white"/><path d="M-8 10V-10L12 17M8-10V5" stroke="#101224" stroke-width="3" fill="none"/></g></g></g>
+<g class="tile js"><g class="arrival"><g transform="translate(-169 102) rotate(8)"><rect x="-32" y="-32" width="64" height="64" rx="17" fill="url(#tile)" stroke="#565477"/><rect x="-17" y="-17" width="34" height="34" rx="3" fill="#ffdf47"/><text x="-10" y="14" font-family="Arial" font-size="19" font-weight="bold">JS</text></g></g></g>
+<g class="tile tailwind"><g class="arrival"><g transform="translate(119 163) rotate(-8)"><rect x="-32" y="-32" width="64" height="64" rx="17" fill="url(#tile)" stroke="#565477"/><path fill="#39c6fc" d="M-12-1Q-7-19 8-10Q18-3 23-10Q18 6 3-2Q-6-9-12-1M-23 11Q-18-6-3 2Q7 9 12 1Q7 18-8 10Q-18 3-23 11"/></g></g></g>
+</svg>
