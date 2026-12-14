@@ -2,7 +2,9 @@
 
 A responsive portfolio for Vijay Chauhan with internship experience, an existing-product case study, nine filterable projects, dedicated detail pages, education, a résumé and contact options.
 
-Built with Next.js App Router, TypeScript, React, Tailwind CSS, Geist, Motion, Lucide, React Hook Form, Zod and Resend. The pages are statically generated. The contact endpoint needs a server runtime. The site supports keyboard navigation, reduced motion, persistent dark and light themes, a native image dialog and a mobile navigation dialog.
+Built with Next.js App Router, TypeScript, React, Tailwind CSS, Geist, Lucide, Zod and Resend. The pages are statically generated. The contact endpoint needs a server runtime. The site supports keyboard navigation, reduced motion, persistent dark and light themes, a native image dialog and a mobile navigation dialog.
+
+Run `npm run perf` after a production build for a local Chromium comparison. See [performance measurements and test conditions](PERFORMANCE.md).
 
 ## Project map
 

@@ -1,8 +1,9 @@
 ﻿"use client";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { projects } from "@/data/projects";
 import { Section } from "@/components/ui/Elements";
 import ProjectCard from "./ProjectCard";
+const FilterCard = memo(ProjectCard);
 const filters = [
   "All Projects",
   "Professional Projects",
@@ -40,9 +41,9 @@ export default function Projects() {
       <span role="status" className="sr-only">
         {visible.length} projects
       </span>
-      <div key={filter} className="project-grid">
+      <div className="project-grid">
         {visible.map((p) => (
-          <ProjectCard key={p.id} p={p} />
+          <FilterCard key={p.id} p={p} />
         ))}
       </div>
       {!visible.length && <p>No projects in this category.</p>}

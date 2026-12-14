@@ -188,6 +188,10 @@ try {
   await page.getByLabel("Open navigation").click();
   await page.locator("header dialog").getByText("Projects").click();
   await page.waitForURL(base + "/#projects");
+  await page.waitForSelector(
+    'header nav[aria-label="Primary"] a[href="#projects"][aria-current="location"]',
+    { state: "attached" },
+  );
   assert(!(await page.locator("header dialog").isVisible()));
   for (const [i, count] of [
     [1, 5],
@@ -230,6 +234,19 @@ try {
     reducedMotion: "reduce",
   });
   await phone.goto(base + "/#about", { waitUntil: "networkidle" });
+  await phone.locator(".art").scrollIntoViewIfNeeded();
+  assert.equal(
+    await phone
+      .locator(".art")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  await phone.emulateMedia({ reducedMotion: "no-preference" });
+  await phone.locator(".art.floating").waitFor();
+  await phone.locator("#skills").scrollIntoViewIfNeeded();
+  await phone.locator(".art.floating").waitFor({ state: "detached" });
+  await phone.emulateMedia({ reducedMotion: "reduce" });
+  await phone.locator("#about").scrollIntoViewIfNeeded();
   const portrait = phone.locator("#home .portrait");
   await portrait.evaluate((image) => image.decode());
   assert.equal(await portrait.getAttribute("alt"), "Vijay Chauhan");
@@ -262,7 +279,9 @@ try {
   await phone.goto(base + "/#about");
   const touch = await phone.context().newCDPSession(phone);
   // Reproduce a diagonal finger swipe at the reported 405px visual viewport.
-  await touch.send("Emulation.setPageScaleFactor", { pageScaleFactor: 440 / 405.46 });
+  await touch.send("Emulation.setPageScaleFactor", {
+    pageScaleFactor: 440 / 405.46,
+  });
   await phone.waitForFunction(() => window.visualViewport.width < 406);
   const startX = await phone.evaluate(() => visualViewport.offsetLeft);
   for (let i = 0; i <= 12; i++) {
@@ -320,8 +339,17 @@ try {
         )) !== theme
       )
         await page.locator("header .icon").click();
-      for (const width of widths) {
-        await page.setViewportSize({ width, height: width < 700 ? 812 : 900 });
+      const views = widths.map((width) => ({
+        width,
+        height: width < 700 ? 812 : 900,
+      }));
+      views.push(
+        { width: 640, height: 320 },
+        { width: 820, height: 390 },
+        { width: 1024, height: 768 },
+      );
+      for (const { width, height } of views) {
+        await page.setViewportSize({ width, height });
         const problems = await page.evaluate(() => {
           const errors = [];
           for (const el of document.querySelectorAll(
@@ -350,7 +378,9 @@ try {
           return errors;
         });
         if (problems.length)
-          issues.add(path + " " + width + " " + problems.join(","));
+          issues.add(
+            path + " " + width + "x" + height + " " + problems.join(","),
+          );
         if (theme === "dark" && width < 1024 && path === "/") {
           await page.getByLabel("Open navigation").click();
           assert(await page.locator("header dialog").isVisible());

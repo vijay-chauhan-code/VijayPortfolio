@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node tests/audit.mjs",
+    "perf": "node tests/performance.mjs",
     "check": "npm run lint && npm run typecheck && npm run build && npm test",
     "resume": "node scripts/resume.mjs",
     "predev": "npm run resume",
@@ -17,14 +18,11 @@
   "keywords": [],
   "author": "",
   "dependencies": {
-    "@hookform/resolvers": "^7.0.15",
     "geist": "^1.10.0",
     "lucide-react": "^1.91.0",
-    "motion": "^15.0.2",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.93.0",
     "resend": "^6.44.0",
     "zod": "^4.6.7"
   },

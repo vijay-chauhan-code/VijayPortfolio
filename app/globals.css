@@ -248,6 +248,17 @@ button {
   min-height: 44px;
   padding: 0 15px;
 }
+@media (min-width: 1024px) {
+  header .small {
+    min-height: 38px;
+    padding-inline: 12px;
+    gap: 6px;
+    border-radius: 8px;
+  }
+  header .small svg {
+    width: 16px;
+  }
+}
 .primary,
 .primary:hover {
   background: linear-gradient(115deg, #6943ee, #5145dc);
@@ -541,6 +552,24 @@ li::marker {
   }
 }
 @media (max-width: 639px) {
+  header .small {
+    position: relative;
+    min-height: 36px;
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  header .small svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* Keep the touch target 44px tall. */
+  header .small::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
   .stats > div {
     flex-direction: column;
     gap: 3px;
@@ -600,8 +629,8 @@ li::marker {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  animation: enter 0.32s ease-out;
 }
+.project-grid > * { animation: enter 0.32s ease-out; }
 @media (min-width: 700px) {
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1016,6 +1045,12 @@ footer .social a:hover,
   width: 100%;
   height: 100%;
 }
+@keyframes drift {
+  to { transform: translateY(-5px); }
+}
+.art.floating picture {
+  animation: drift 3s ease-in-out infinite alternate;
+}
 .back-link,
 .inquiry a,
 #contact a[href^="mailto"]:not(.social a) {
@@ -1227,6 +1262,26 @@ p a {
   background: color-mix(in srgb, var(--panel) 92%, transparent);
   backdrop-filter: blur(14px);
   box-shadow: 0 5px 22px #05061730;
+}
+@media (pointer: coarse), (max-width: 767px), (update: slow) {
+  header.solid {
+    background-color: var(--frame);
+    backdrop-filter: none;
+  }
+  .shortcut-rail {
+    background: var(--panel);
+    backdrop-filter: none;
+    box-shadow: 0 3px 12px #05061726;
+  }
+  /* Show the hero on first paint while keeping the short entrance. */
+  .copy, .art { animation: reveal 0.3s ease-out; }
+  .reveal {
+    animation-delay: 0s !important;
+    animation-duration: 0.22s;
+  }
+  .project-grid > * { animation: reveal 0.2s ease-out; }
+  .card:hover, .btn:hover { transform: none; }
+  .card, a, button, body, header, footer { transition-property: transform, opacity; }
 }
 .shortcut-rail .quick-links {
   gap: 6px;

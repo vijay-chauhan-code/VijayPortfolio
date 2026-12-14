@@ -26,6 +26,7 @@ export default function Header({
   const active = detail ? "projects" : section;
   const dialog = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const start = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
@@ -39,10 +40,17 @@ export default function Header({
     // Reflow only where the current layout can still fit. Keep native
     // panning available at higher magnification.
     const phone = matchMedia("(width < 640px)");
+    let adjusted = false;
     const align = () => {
+      if (viewport.scale <= 1 && !adjusted) return;
+      adjusted = viewport.scale > 1;
       const fits = phone.matches
         ? viewport.width >= 280
         : viewport.width >= 960;
+      const bottom = Math.max(
+        0,
+        window.innerHeight - viewport.height - viewport.offsetTop,
+      );
       root.toggleAttribute("data-allow-pan", phone.matches && !fits);
       if (viewport.scale <= 1 || !fits) {
         reset();
@@ -50,15 +58,12 @@ export default function Header({
       }
       root.style.setProperty("--visible-width", viewport.width + "px");
       root.style.setProperty("--visible-left", viewport.offsetLeft + "px");
-      root.style.setProperty(
-        "--visible-bottom",
-        Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + "px",
-      );
+      root.style.setProperty("--visible-bottom", bottom + "px");
     };
     align();
     phone.addEventListener("change", align);
     viewport.addEventListener("resize", align);
-    viewport.addEventListener("scroll", align);
+    viewport.addEventListener("scroll", align, { passive: true });
     return () => {
       phone.removeEventListener("change", align);
       viewport.removeEventListener("resize", align);
@@ -73,11 +78,12 @@ export default function Header({
       if (desktop.matches) dialog.current?.close();
     };
     desktop.addEventListener("change", close);
-    const update = () => setScrolled(scrollY > 16);
-    update();
-    window.addEventListener("scroll", update);
+    const observer = new IntersectionObserver(([entry]) =>
+      setScrolled(!entry.isIntersecting),
+    );
+    if (start.current) observer.observe(start.current);
     return () => {
-      window.removeEventListener("scroll", update);
+      observer.disconnect();
       desktop.removeEventListener("change", close);
     };
   }, []);
@@ -93,6 +99,11 @@ export default function Header({
   ));
   return (
     <>
+      <span
+        aria-hidden
+        ref={start}
+        className="absolute top-0 h-4 w-px pointer-events-none"
+      />
       <header className={scrolled ? "solid" : ""}>
         <div className="wrap flex items-center justify-between">
           <a

@@ -1,7 +1,6 @@
 ﻿"use client";
 import { useState, useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import type { FormEvent } from "react";
 import { Check, Copy, Send } from "lucide-react";
 import { inquiries } from "@/data/inquiries";
 import type { Message } from "@/lib/message";
@@ -20,29 +19,10 @@ export default function Contact() {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [feedback, setFeedback] = useState("");
   const [copy, setCopy] = useState("");
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<Message>({
-    resolver: async (values, context, options) => {
-      const validation = await import("@/lib/message").catch(() => null);
-      if (!validation)
-        return {
-          values: {},
-          errors: {
-            message: {
-              type: "load",
-              message:
-                "Validation could not load. Refresh or email me directly.",
-            },
-          },
-        };
-      const { schema } = validation;
-      return zodResolver(schema)(values, context, options);
-    },
-  });
+  const [errors, setErrors] = useState<Partial<Record<keyof Message, string>>>(
+    {},
+  );
+  const [isSubmitting, setSubmitting] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const section = document.getElementById("contact");
@@ -70,18 +50,43 @@ export default function Contact() {
       controller.abort();
     };
   }, []);
-  async function submit(values: Message) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!available || isSubmitting) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    setSubmitting(true);
     setFeedback("");
     try {
+      const validation = await import("@/lib/message").catch(() => null);
+      if (!validation) {
+        setFeedback("Validation could not load. Refresh or email me directly.");
+        return;
+      }
+      const parsed = validation.schema.safeParse(values);
+      if (!parsed.success) {
+        const messages: Partial<Record<keyof Message, string>> = {};
+        for (const issue of parsed.error.issues) {
+          const key = issue.path[0] as keyof Message;
+          messages[key] ??= issue.message;
+        }
+        setErrors(messages);
+        const first = fields.find(([key]) => messages[key]);
+        if (first)
+          form.querySelector<HTMLElement>(`[name="${first[0]}"]`)?.focus();
+        else setFeedback("Check the form fields and try again.");
+        return;
+      }
+      setErrors({});
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(parsed.data),
         signal: AbortSignal.timeout(20000),
       });
       const result = await r.json();
       if (r.ok && result.accepted === true) {
-        reset();
+        form.reset();
         confirmation.current?.showModal();
       } else
         setFeedback(
@@ -90,6 +95,8 @@ export default function Contact() {
         );
     } catch {
       setFeedback("Delivery could not be confirmed. Please email me directly.");
+    } finally {
+      setSubmitting(false);
     }
   }
   return (
@@ -133,21 +140,18 @@ export default function Contact() {
           action="/api/contact"
           className="card inquiry"
           noValidate
-          onChange={() => setFeedback("")}
-          onSubmit={handleSubmit(submit, () => setFeedback(""))}
+          onChange={() => {
+            if (feedback) setFeedback("");
+          }}
+          onSubmit={submit}
           aria-busy={isSubmitting}
         >
-          <input
-            hidden
-            tabIndex={-1}
-            autoComplete="off"
-            {...register("website")}
-          />
+          <input hidden tabIndex={-1} autoComplete="off" name="website" />
           <label>
             Inquiry type
             <select
               disabled={isSubmitting}
-              {...register("category")}
+              name="category"
               defaultValue="General Inquiry"
             >
               {inquiries.map((i) => (
@@ -157,7 +161,10 @@ export default function Contact() {
           </label>
           {fields.map(([key, label, maxLength]) => {
             const props = {
-              ...register(key),
+              name: key,
+              onChange: () => {
+                if (errors[key]) setErrors({ ...errors, [key]: undefined });
+              },
               maxLength,
               required: true,
               readOnly: isSubmitting,
@@ -180,7 +187,7 @@ export default function Contact() {
                 </label>
                 {errors[key] && (
                   <span className="invalid" role="alert" id={key + "-error"}>
-                    {errors[key]?.message}
+                    {errors[key]}
                   </span>
                 )}
               </div>
@@ -208,11 +215,22 @@ export default function Contact() {
           </div>
         </form>
       </div>
-      <dialog ref={confirmation} className="contact-success" aria-labelledby="sent-title" aria-describedby="sent-note">
+      <dialog
+        ref={confirmation}
+        className="contact-success"
+        aria-labelledby="sent-title"
+        aria-describedby="sent-note"
+      >
         <Check aria-hidden="true" size={56} />
         <h3 id="sent-title">Message sent!</h3>
-        <p id="sent-note">Thanks for reaching out. I’ll reply to the email address you provided.</p>
-        <button type="button" className="btn primary" onClick={() => confirmation.current?.close()}>
+        <p id="sent-note">
+          Thanks for reaching out. I’ll reply to the email address you provided.
+        </p>
+        <button
+          type="button"
+          className="btn primary"
+          onClick={() => confirmation.current?.close()}
+        >
           Done
         </button>
       </dialog>

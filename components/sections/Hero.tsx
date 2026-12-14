@@ -59,13 +59,14 @@ export default function Hero() {
           <div className="art">
             <picture>
               <source
-                media="(prefers-reduced-motion: no-preference)"
+                media="(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 768px)"
                 srcSet="/images/tech-orbit.svg"
               />
               <Image
                 width={540}
                 height={540}
                 loading="eager"
+                fetchPriority="high"
                 src="/images/vc.svg"
                 alt=""
               />
@@ -73,7 +74,7 @@ export default function Hero() {
             <Image
               preload
               className="portrait"
-              sizes="(min-width: 960px) 265px, (min-width: 512px) 225px, 44vw"
+              sizes="(max-width: 639px) min(44vw, 167px), (min-width: 700px) and (max-width: 959px) 177px, (min-width: 1160px) 265px, 225px"
               src={portrait}
               alt={person.name}
             />

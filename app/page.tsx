@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/Elements";
 import Projects from "@/components/projects/Projects";
 import Hero from "@/components/sections/Hero";
+import PageEffects from "@/components/common/PageEffects";
 import { person, skills, highlights, degrees, job } from "@/data/profile";
 
 import { CodeXml, Lightbulb, Users, BookOpen } from "lucide-react";
@@ -34,6 +35,7 @@ export default function Page() {
           }}
         />
         <Hero />
+        <PageEffects />
         <Section id="about" title="About Me">
           <div className="grid lg:grid-cols-2 gap-10">
             <div>

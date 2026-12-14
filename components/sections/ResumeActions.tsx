@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Download, Eye, ExternalLink, X, ZoomIn, ZoomOut } from "lucide-react";
 import { resume } from "@/lib/resume";
+const paragraphs = resume.pages.flatMap((page) => page.paragraphs);
 
 export default function ResumeActions({ file }: { file: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -10,7 +11,6 @@ export default function ResumeActions({ file }: { file: string }) {
   const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reading, setReading] = useState(false);
-  const paragraphs = resume.pages.flatMap((page) => page.paragraphs);
   useEffect(() => {
     const view = window.visualViewport;
     const modal = dialog.current;
@@ -23,7 +23,7 @@ export default function ResumeActions({ file }: { file: string }) {
     };
     fit();
     view.addEventListener("resize", fit);
-    view.addEventListener("scroll", fit);
+    view.addEventListener("scroll", fit, { passive: true });
     return () => {
       view.removeEventListener("resize", fit);
       view.removeEventListener("scroll", fit);
