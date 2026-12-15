@@ -3,6 +3,7 @@ import { ArrowUp, Download, Mail, MapPin, Phone } from "lucide-react";
 import portrait from "@/public/images/profile.jpg";
 import { nav, person } from "@/data/profile";
 import Socials from "@/components/common/Socials";
+import FooterLight from "./FooterLight";
 import { resume } from "@/lib/resume";
 import { emailLink } from "@/lib/contact";
 
@@ -64,6 +65,7 @@ export default function Footer({ detail = false }: { detail?: boolean }) {
             </address>
           </div>
         </div>
+        <FooterLight name={person.name} />
         <div className="footer-base">
           <span>
             © {new Date().getFullYear()} {person.name}

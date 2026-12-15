@@ -23,7 +23,7 @@ export async function GET() {
         width: "100%",
         height: "100%",
         padding: "0 32px",
-        background: "linear-gradient(90deg,#0b0b19 25%,#201941 75%)",
+        background: "linear-gradient(90deg,#071324 25%,#102e58 75%)",
         color: "#fafaff",
         alignItems: "center",
         justifyContent: "space-between",
@@ -31,7 +31,7 @@ export async function GET() {
     >
       {/* Keep text outside the central 630px used by square thumbnails. */}
       <div style={column}>
-        <div style={{ fontSize: 18, color: "#b9abff", letterSpacing: 4, marginBottom: 12 }}>
+        <div style={{ fontSize: 18, color: "#83b6ff", letterSpacing: 4, marginBottom: 12 }}>
           PORTFOLIO
         </div>
         <div style={{ whiteSpace: "nowrap", fontWeight: 700 }}>{person.name}</div>
@@ -51,7 +51,7 @@ export async function GET() {
         />
         <div style={{
           position: "absolute", width: "100%", height: "100%",
-          background: "linear-gradient(90deg,#0b0b19 0%,#0b0b1900 20%,#20194100 80%,#201941 100%)",
+          background: "linear-gradient(90deg,#071324 0%,#07132400 20%,#102e5800 80%,#102e58 100%)",
         }} />
       </div>
       <div style={{ ...column, alignItems: "flex-end", textAlign: "right", fontSize: 39 }}>

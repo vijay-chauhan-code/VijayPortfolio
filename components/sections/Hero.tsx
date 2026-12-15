@@ -19,6 +19,17 @@ const icons = [BriefcaseBusiness, Globe, Layers, GraduationCap];
 export default function Hero() {
   return (
     <section id="home">
+      <svg className="orbit-signals" aria-hidden="true">
+        {stats.map(([, label]) => (
+          <g key={label}>
+            <path pathLength="1" />
+            <path pathLength="1" />
+            <circle r="8" opacity=".16" />
+            <circle r="3.5" />
+            <circle className="signal-ring" />
+          </g>
+        ))}
+      </svg>
       <div className="wrap">
         <div className="hero">
           <div className="copy">
@@ -27,8 +38,15 @@ export default function Hero() {
             </div>
             <h1>
               <small>Hi, I’m </small>
-              {person.name}
-              <span>.</span>
+              {person.name.split(" ").map((word, index, words) => (
+                <em key={word} className="name-word">
+                  {index > 0 && " "}
+                  <b style={{ animationDelay: index * 90 + "ms" }}>
+                    {word}
+                    {index === words.length - 1 && <span>.</span>}
+                  </b>
+                </em>
+              ))}
             </h1>
             <div className="role">{person.role}</div>
             <p>{person.intro}</p>
@@ -60,14 +78,14 @@ export default function Hero() {
             <picture>
               <source
                 media="(prefers-reduced-motion: no-preference)"
-                srcSet="/images/tech-orbit.svg"
+                srcSet="/images/tech-orbit.svg?v=2"
               />
               <Image
                 width={540}
                 height={540}
                 loading="eager"
                 fetchPriority="high"
-                src="/images/vc.svg"
+                src="/images/vc.svg?v=2"
                 alt=""
               />
             </picture>

@@ -41,7 +41,7 @@ export default function Projects() {
       <span role="status" className="sr-only">
         {visible.length} projects
       </span>
-      <div className="project-grid">
+      <div className="project-grid" data-reveal="">
         {visible.map((p) => (
           <FilterCard key={p.id} p={p} />
         ))}

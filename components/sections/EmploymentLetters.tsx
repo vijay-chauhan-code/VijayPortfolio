@@ -3,7 +3,7 @@ import letters from "@/lib/letters.generated.json";
 
 export default function EmploymentLetters() {
   return (
-    <section aria-labelledby="letters-title" className="mt-8">
+    <section aria-labelledby="letters-title" className="mt-8" data-reveal="">
       <h3 id="letters-title" className="mb-1!">
         Employment letters
       </h3>

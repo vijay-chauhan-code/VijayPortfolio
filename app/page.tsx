@@ -40,7 +40,7 @@ export default function Page() {
         <PageEffects />
         <Section id="about" title="About Me">
           <div className="grid lg:grid-cols-2 gap-10">
-            <div>
+            <div data-reveal="">
               {person.about.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -66,7 +66,16 @@ export default function Page() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 skills">
             {skills.map(([title, Icon, list], i) => (
               <Card key={title} index={i}>
-                <Icon />
+                <div className="skill-circuit" aria-hidden="true">
+                  <Icon />
+                  <span />
+                  <svg width="110" height="44" viewBox="0 0 110 44" fill="none">
+                    <path d="M0 22H22L38 6H76 M0 22H100 M0 22H42L58 38H88" />
+                    <circle cx="76" cy="6" r="3" />
+                    <circle cx="100" cy="22" r="3" />
+                    <circle cx="88" cy="38" r="3" />
+                  </svg>
+                </div>
                 <h3>{title}</h3>
                 {list.map((item) => (
                   <Badge key={item}>{item}</Badge>

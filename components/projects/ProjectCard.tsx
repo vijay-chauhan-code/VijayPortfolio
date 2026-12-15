@@ -2,8 +2,54 @@
 import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { Badge } from "@/components/ui/Elements";
-import { ArrowUpRight, Star } from "lucide-react";
+import {
+  Activity,
+  ArrowUpRight,
+  Building2,
+  Bus,
+  Factory,
+  Images,
+  Landmark,
+  Layers,
+  Recycle,
+  Ship,
+  Star,
+  type LucideIcon,
+} from "lucide-react";
+
+const coverIcons: Record<string, LucideIcon> = {
+  "Company website": Layers,
+  "Industrial website": Factory,
+  "Recycling website": Recycle,
+  "Marine website": Ship,
+  "Business website": Building2,
+  "Public services": Landmark,
+  "Media discovery": Images,
+  Healthcare: Activity,
+  "Public transport": Bus,
+};
+
+const routes = [
+  "M-8 68 C52 68 46 15 98 35 S155 80 208 4",
+  "M-8 16 C48 97 64 5 112 36 S161 65 208 24",
+  "M-8 55 C35 8 68 18 97 51 S161 43 208 12",
+];
+
+function ProjectTrail({ id }: { id: number }) {
+  const route = routes[(id - 1) % routes.length];
+  return (
+    <svg className="project-trail" viewBox="0 0 200 90" aria-hidden="true">
+      {[-14, -7, 0, 7, 14].map((y) => (
+        <path key={y} d={route} transform={`translate(0 ${y})`} />
+      ))}
+      <path className="trail-light" d={route} pathLength="100" />
+      <path className="trail-tip" d={route} pathLength="100" />
+    </svg>
+  );
+}
+
 export function Cover({ p, detail = false }: { p: Project; detail?: boolean }) {
+  const Icon = coverIcons[p.kind] ?? Layers;
   return (
     <div className={"cover tint" + p.id}>
       {p.thumbnail ? (
@@ -20,8 +66,12 @@ export function Cover({ p, detail = false }: { p: Project; detail?: boolean }) {
         />
       ) : (
         <>
-          <span aria-hidden className="orbit" />
+          {detail ? <span aria-hidden className="cover-lines" /> : <ProjectTrail id={p.id} />}
+          {!detail && (
+            <ArrowUpRight className="cover-arrow" aria-hidden size={22} />
+          )}
           <div className="relative">
+            <Icon className="cover-icon" aria-hidden strokeWidth={1.6} />
             <small>
               {p.category} / {p.kind}
             </small>

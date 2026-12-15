@@ -45,6 +45,7 @@ try {
     }).observe({ type: "largest-contentful-paint", buffered: true });
   });
   await page.goto(base, { waitUntil: "networkidle" });
+  assert.equal(await page.getAttribute("html", "data-theme"), "light");
   await page.waitForTimeout(550);
   console.log(
     "Local unthrottled mobile sample",
@@ -205,7 +206,7 @@ try {
     assert.equal((sitemap.match(/<loc>/g) || []).length, 10);
     assert.equal(
       await page.locator('meta[property="og:image"]').getAttribute("content"),
-      canonical + "share.png?v=4",
+      canonical + "share.png?v=5",
     );
   }
   const image = await (await page.request.get(base + "/share.png")).body();
@@ -279,7 +280,7 @@ try {
   await phone.waitForFunction(() =>
     document
       .querySelector(".art picture img")
-      .currentSrc.endsWith("/tech-orbit.svg"),
+      .currentSrc.endsWith("/tech-orbit.svg?v=2"),
   );
   await orbit.evaluate((image) => image.decode());
   await phone.waitForTimeout(1050);
@@ -291,7 +292,7 @@ try {
   );
   await phone.locator("#skills").scrollIntoViewIfNeeded();
   await phone.waitForFunction(() =>
-    document.querySelector(".art picture img").currentSrc.endsWith("/vc.svg"),
+    document.querySelector(".art picture img").currentSrc.endsWith("/vc.svg?v=2"),
   );
   await phone.emulateMedia({ reducedMotion: "reduce" });
   await phone.locator("#about").scrollIntoViewIfNeeded();
@@ -383,7 +384,7 @@ try {
     for (const theme of ["dark", "light"]) {
       if (
         (await page.evaluate(
-          () => document.documentElement.dataset.theme || "dark",
+          () => document.documentElement.dataset.theme || "light",
         )) !== theme
       )
         await page.locator("header .icon").click();

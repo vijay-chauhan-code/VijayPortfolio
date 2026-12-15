@@ -4,7 +4,7 @@ import Image from "next/image";
 import portrait from "@/public/images/profile.jpg";
 import { useEffect, useRef, useState } from "react";
 import Socials from "@/components/common/Socials";
-import { nav } from "@/data/profile";
+import { nav, person } from "@/data/profile";
 import { useActive } from "@/hooks/useActive";
 
 function toggle() {
@@ -87,14 +87,19 @@ export default function Header({
       desktop.removeEventListener("change", close);
     };
   }, []);
-  const links = nav.map((label) => (
+  const links = nav.map((label, index) => (
     <a
       key={label}
       href={root + "#" + label.toLowerCase()}
       aria-current={active === label.toLowerCase() ? "location" : undefined}
       onClick={() => dialog.current?.close()}
     >
-      {label}
+      <span
+        className="nav-window"
+        style={{ animationDelay: index * 35 + "ms" }}
+      >
+        <span>{label}</span>
+      </span>
     </a>
   ));
   return (
@@ -107,7 +112,7 @@ export default function Header({
       <header className={scrolled ? "solid" : ""}>
         <div className="wrap flex items-center justify-between">
           <a
-            className="shrink-0 rounded-full ring-1 ring-[var(--accent)]"
+            className="brand-link"
             href={root + "#home"}
             aria-label="Vijay Chauhan home"
           >
@@ -119,6 +124,7 @@ export default function Header({
               loading="eager"
               className="rounded-full"
             />
+            <span>{person.name}</span>
           </a>
           <nav aria-label="Primary" className="hidden lg:flex">
             {links}
