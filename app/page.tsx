@@ -3,6 +3,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Contact from "@/components/sections/Contact";
 import Resume from "@/components/sections/Resume";
+import JobHeading from "@/components/sections/JobHeading";
+import EmploymentLetters from "@/components/sections/EmploymentLetters";
 import { resume } from "@/lib/resume";
 import {
   Section,
@@ -75,23 +77,14 @@ export default function Page() {
         </Section>
         <Section id="experience" title="Professional Experience">
           <Timeline>
-            <span className="accent">{job.dates}</span>
-            <h3>{job.role}</h3>
-            <p>
-              <a
-                className="accent"
-                href={job.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {job.company} ↗
-              </a>{" "}
-              · {job.type}
-            </p>
+            <JobHeading />
             <div className="grid lg:grid-cols-3 gap-4">
               {job.work.map(([title, Icon, list], i) => (
                 <Card key={title} index={i}>
-                  <Icon />
+                  <div className="experience-marker" aria-hidden="true">
+                    <Icon size={22} />
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                  </div>
                   <h3>{title}</h3>
                   <ul>
                     {list.map((item) => (
@@ -102,20 +95,16 @@ export default function Page() {
               ))}
             </div>
           </Timeline>
-          <article className="case-study">
-            <span className="accent">Product development</span>
-            <h3>Responsive Product UI Development at Simplifyte</h3>
+          <article className="case-study" data-reveal="">
+            <span className="accent">Project highlight · {job.company}</span>
+            <h3>Testing admin workflows</h3>
             <p>
-              I worked with designers and backend developers on the existing
-              software product at Simplifyte. I adapted pages for phones,
-              tablets and desktops, improved visual consistency with reusable
-              React components and connected interfaces to REST APIs.
-            </p>
-            <p>
-              I entered test data in the admin panel, checked workflows and
-              fixed interface bugs.
+              I tested the admin panel by entering sample data and checking
+              how the interface responded at each step. I worked with designers
+              and backend developers to resolve issues in the product interface.
             </p>
           </article>
+          <EmploymentLetters />
         </Section>
         <Projects />
         <Section id="education" title="Education">

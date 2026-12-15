@@ -3,11 +3,6 @@ import { createHash } from "node:crypto";
 import { createCanvas } from "@napi-rs/canvas";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
-const filename = "Vijay_Chauhan_Resume.pdf";
-const file = "/resume/" + filename;
-const path = "public" + file;
-const available = existsSync(path);
-const pages = [];
 // Reconstruct reading order for the single-column CV, including right-aligned dates.
 async function readParagraphs(page) {
   const { items } = await page.getTextContent();
@@ -38,7 +33,9 @@ async function readParagraphs(page) {
   }
   return paragraphs;
 }
-if (available) {
+async function renderDocument(file, isLetter = false) {
+  const path = "public" + file;
+  const pages = [];
   const data = readFileSync(path);
   const hash = createHash("sha256").update(data).digest("hex").slice(0, 12);
   const task = getDocument({
@@ -61,10 +58,17 @@ if (available) {
         canvasContext: canvas.getContext("2d"),
         viewport,
       }).promise;
-      const src = "/resume/preview-" + n + ".png";
-      writeFileSync("public" + src, canvas.toBuffer("image/png"));
+      const src = isLetter
+        ? file.replace(/\.pdf$/, `-${n}.jpg`)
+        : "/resume/preview-" + n + ".png";
+      writeFileSync(
+        "public" + src,
+        isLetter
+          ? canvas.toBuffer("image/jpeg", 92)
+          : canvas.toBuffer("image/png"),
+      );
       pages.push({
-        paragraphs: await readParagraphs(page),
+        paragraphs: isLetter ? [] : await readParagraphs(page),
         src: src + "?v=" + hash,
         width: canvas.width,
         height: canvas.height,
@@ -73,9 +77,24 @@ if (available) {
   } finally {
     await task.destroy();
   }
+  return pages;
 }
+const filename = "Vijay_Chauhan_Resume.pdf";
+const file = "/resume/" + filename;
+const available = existsSync("public" + file);
+const pages = available ? await renderDocument(file) : [];
 writeFileSync(
   "lib/resume.generated.json",
   JSON.stringify({ filename, file: available ? file : null, pages }, null, 2) +
     "\n",
+);
+
+const letters = [];
+for (const title of ["Experience Letter", "Relieving Letter"]) {
+  const file = "/letters/" + title.replace(" ", "-") + ".pdf";
+  letters.push({ title, file, pages: await renderDocument(file, true) });
+}
+writeFileSync(
+  "lib/letters.generated.json",
+  JSON.stringify(letters, null, 2) + "\n",
 );

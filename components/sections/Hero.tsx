@@ -59,7 +59,7 @@ export default function Hero() {
           <div className="art">
             <picture>
               <source
-                media="(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 768px)"
+                media="(prefers-reduced-motion: no-preference)"
                 srcSet="/images/tech-orbit.svg"
               />
               <Image

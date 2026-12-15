@@ -1,55 +1,34 @@
-﻿import { resume } from "@/lib/resume";
+﻿import { FileText } from "lucide-react";
+import { person } from "@/data/profile";
+import { resume } from "@/lib/resume";
 import { requestResume } from "@/lib/contact";
-import { person, job, degrees } from "@/data/profile";
 import { Section, Button } from "@/components/ui/Elements";
-import ResumeActions from "./ResumeActions";
-import { BriefcaseBusiness, GraduationCap } from "lucide-react";
+import DocumentPreview from "@/components/common/DocumentPreview";
+
 export default function Resume() {
+  const pages = resume.pages.length;
   return (
     <Section id="resume" title="Resume">
-      <div className="card grid md:grid-cols-2 gap-8">
-        <div>
-          <h3 className="!text-2xl !mb-1">{person.name}</h3>
-          <p>
-            {person.role} · {person.location}
-          </p>
-          <p>
-            I build responsive websites and product interfaces with React.js,
-            Next.js and Tailwind CSS. For my academic projects, I’ve used Java,
-            Spring Boot and MySQL to build backend services.
-          </p>
-          {resume.file ? (
-            <ResumeActions file={resume.file} />
-          ) : (
-            <>
-              <p>The PDF is currently unavailable. Request a copy by email.</p>
-              <Button primary href={requestResume}>
-                Request Resume ↗
-              </Button>
-            </>
+      <div className="card flex flex-col items-start gap-5 md:flex-row md:items-center">
+        <div className="rounded-2xl bg-[var(--glow)] p-4">
+          <FileText className="accent" size={30} aria-hidden="true" />
+        </div>
+        <div className="md:mr-auto">
+          <h3 className="mb-1!">{person.name}</h3>
+          <p>{person.role} · {person.location}</p>
+          {resume.file && (
+            <div className="accent mt-2 text-sm font-medium">
+              PDF · {pages} {pages === 1 ? "page" : "pages"}
+            </div>
           )}
         </div>
-        <div className="border-[var(--line)] border-t pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-          <h3 className="flex items-center gap-2">
-            <BriefcaseBusiness className="accent" size={20} aria-hidden="true" />
-            Experience
-          </h3>
-          <strong>{job.company}</strong> · {job.role}
-          <p>{job.dates}</p>
-          <p>
-            Contributed to five business websites, integrated REST APIs and
-            fixed layout issues across mobile and desktop.
-          </p>
-          <h3 className="flex items-center gap-2">
-            <GraduationCap className="accent" size={21} aria-hidden="true" />
-            Education
-          </h3>
-          {degrees.map((d) => (
-            <div key={d.title} className="text-[15px] leading-7">
-              {d.title} · <span className="text-[var(--muted)]">{d.status}</span>
-            </div>
-          ))}
-        </div>
+        {resume.file ? (
+          <DocumentPreview file={resume.file} />
+        ) : (
+          <Button primary href={requestResume}>
+            Request Resume ↗
+          </Button>
+        )}
       </div>
     </Section>
   );

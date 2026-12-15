@@ -1,11 +1,27 @@
 ﻿"use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Download, Eye, ExternalLink, X, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  Download,
+  Eye,
+  ExternalLink,
+  X,
+  ZoomIn,
+  ZoomOut,
+  FileText,
+} from "lucide-react";
 import { resume } from "@/lib/resume";
 const paragraphs = resume.pages.flatMap((page) => page.paragraphs);
 
-export default function ResumeActions({ file }: { file: string }) {
+type DocumentProps = {
+  file: string;
+  letter?: { title: string; pages: typeof resume.pages };
+};
+
+export default function DocumentPreview({ file, letter }: DocumentProps) {
+  const title = letter?.title ?? "Resume";
+  const pages = letter?.pages ?? resume.pages;
+  const canRead = !letter && paragraphs.length > 0;
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -35,32 +51,55 @@ export default function ResumeActions({ file }: { file: string }) {
         <ExternalLink />
         Open PDF
       </a>
-      <a className="btn primary" href={file} download={resume.filename}>
+      <a
+        className="btn primary"
+        href={file}
+        download={letter ? file.split("/").pop() : resume.filename}
+      >
         <Download />
         Download
       </a>
     </>
   );
   return (
-    <div className="resume-actions mt-6">
+    <div
+      className={
+        letter ? "min-w-0" : "resume-actions w-full md:w-auto md:shrink-0"
+      }
+    >
       <button
-        className="btn primary"
+        className={letter ? "letter-trigger" : "btn primary"}
         aria-haspopup="dialog"
         onClick={() => {
           setReading(
-            paragraphs.length > 0 &&
-              (window.visualViewport?.width ?? innerWidth) < 700,
+            canRead && (window.visualViewport?.width ?? innerWidth) < 700,
           );
           setOpen(true);
           dialog.current?.showModal();
         }}
       >
-        <Eye />
-        View Resume
+        {letter ? (
+          <>
+            <FileText className="accent shrink-0" aria-hidden size={24} />
+            <span>
+              <b><span className="sr-only">View </span>{title}</b>
+              <span className="block text-sm text-[var(--muted)]">
+                Signed PDF · {pages.length}{" "}
+                {pages.length === 1 ? "page" : "pages"}
+              </span>
+            </span>
+            <Eye className="accent ml-auto shrink-0" size={19} aria-hidden />
+          </>
+        ) : (
+          <>
+            <Eye />
+            View Resume
+          </>
+        )}
       </button>
       <dialog
         className="cv-preview"
-        aria-label="Resume preview"
+        aria-label={title + " preview"}
         ref={dialog}
         onClose={() => {
           setOpen(false);
@@ -71,8 +110,8 @@ export default function ResumeActions({ file }: { file: string }) {
         {open && (
           <>
             <div className="cv-toolbar">
-              <strong className="mr-auto">Resume</strong>
-              {paragraphs.length > 0 && (
+              <strong className="mr-auto">{title}</strong>
+              {canRead && (
                 <button
                   className="cv-mode"
                   onClick={() => {
@@ -103,7 +142,7 @@ export default function ResumeActions({ file }: { file: string }) {
               className="cv-pages"
               tabIndex={0}
               role="region"
-              aria-label="Resume pages"
+              aria-label={title + " pages"}
             >
               {reading ? (
                 <div
@@ -123,7 +162,7 @@ export default function ResumeActions({ file }: { file: string }) {
                   Preview could not load. Open the PDF or download a copy below.
                 </p>
               ) : (
-                resume.pages.map(({ src, width, height }, i) => (
+                pages.map(({ src, width, height }, i) => (
                   <Image
                     unoptimized
                     loading="eager"
@@ -131,7 +170,11 @@ export default function ResumeActions({ file }: { file: string }) {
                     src={src}
                     width={width}
                     height={height}
-                    alt={"Vijay Chauhan resume, page " + (i + 1)}
+                    alt={
+                      letter
+                        ? `${title} for Vijay Chauhan, Simplifyte Labs Private Limited, page ${i + 1}`
+                        : "Vijay Chauhan resume, page " + (i + 1)
+                    }
                     onError={() => setFailed(true)}
                     style={{
                       width: zoom ? "180%" : "100%",

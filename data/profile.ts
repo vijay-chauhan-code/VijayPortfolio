@@ -39,7 +39,7 @@ export const person = {
   ],
 } as const;
 export const stats = [
-  ["4+", "Months of Internship Experience"],
+  ["5", "Months of Internship Experience"],
   ["4", "Live Professional Websites"],
   ["9", "Professional and Academic Projects"],
   ["MCA", "Pursuing"],
@@ -97,37 +97,37 @@ export const skills: Category[] = [
   ],
 ];
 export const job = {
+  github: "https://github.com/Vijay-Simplifyte",
   company: "Simplifyte",
   url: "https://simplifyte.com/",
   role: "Full Stack Developer Intern",
-  dates: "22 July 2026 – 11 December 2026",
-  type: "Product-based software company",
+  dates: "11 July 2026 – 11 December 2026",
   work: [
     [
-      "Company Product Development",
+      "Product interfaces",
       Blocks,
       [
-        "Improved existing product pages for mobile, tablet and desktop.",
-        "Fixed layout inconsistencies and functional bugs.",
-        "Integrated REST APIs into frontend features.",
+        "Adapted product pages for phones, tablets and desktops.",
+        "Integrated REST APIs into the frontend.",
+        "Fixed layout issues and functional bugs.",
       ],
     ],
     [
-      "Professional Website Development",
+      "Business websites",
       Globe,
       [
-        "Contributed to business websites, including four publicly available sites.",
-        "Built responsive layouts with React.js, Next.js, JavaScript and Tailwind CSS.",
-        "Created reusable, modular React components.",
+        "Contributed to five business websites, four of which are live.",
+        "Built reusable React components with JavaScript and Next.js.",
+        "Styled responsive layouts with Tailwind CSS.",
       ],
     ],
     [
-      "Testing, Optimization and Collaboration",
+      "Testing and optimization",
       ListChecks,
       [
-        "Performed functional tests on admin features and managed test data to validate workflows.",
-        "Improved website performance and SEO.",
-        "Collaborated with designers and backend developers.",
+        "Verified admin workflows using test data.",
+        "Optimized website performance and SEO.",
+        "Worked with designers and backend developers to resolve interface issues.",
       ],
     ],
   ] satisfies Category[],

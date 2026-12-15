@@ -1,5 +1,6 @@
 ﻿import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import next from "next";
@@ -161,6 +162,38 @@ try {
       .locator('#contact a[href="mailto:chauhanvijayak07@gmail.com"]')
       .count(),
   );
+  for (const width of [320, 440, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const title of ["Experience Letter", "Relieving Letter"]) {
+      const file = "/letters/" + title.replace(" ", "-") + ".pdf";
+      await page.getByRole("button", { name: "View " + title }).click();
+      const dialog = page.getByRole("dialog", { name: title + " preview" });
+      await dialog.locator("img").evaluate((image) => image.decode());
+      assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await dialog.getByLabel("Zoom in").click();
+      assert(
+        await dialog
+          .locator(".cv-pages")
+          .evaluate((el) => el.scrollWidth > el.clientWidth),
+      );
+      assert.equal(
+        await dialog.getByText("Open PDF").getAttribute("href"),
+        file,
+      );
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        dialog.getByText("Download").click(),
+      ]);
+      assert(
+        readFileSync(await download.path()).equals(
+          readFileSync("public" + file),
+        ),
+      );
+      await page.keyboard.press("Escape");
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base, { waitUntil: "networkidle" });
   const canonical = await page
     .locator("link[rel=canonical]")
     .getAttribute("href", { timeout: 500 })
@@ -242,9 +275,24 @@ try {
     0,
   );
   await phone.emulateMedia({ reducedMotion: "no-preference" });
-  await phone.locator(".art.floating").waitFor();
+  const orbit = phone.locator(".art picture img");
+  await phone.waitForFunction(() =>
+    document
+      .querySelector(".art picture img")
+      .currentSrc.endsWith("/tech-orbit.svg"),
+  );
+  await orbit.evaluate((image) => image.decode());
+  await phone.waitForTimeout(1050);
+  const firstFrame = await orbit.screenshot();
+  await phone.waitForTimeout(450);
+  assert(
+    !firstFrame.equals(await orbit.screenshot()),
+    "Mobile orbit must move",
+  );
   await phone.locator("#skills").scrollIntoViewIfNeeded();
-  await phone.locator(".art.floating").waitFor({ state: "detached" });
+  await phone.waitForFunction(() =>
+    document.querySelector(".art picture img").currentSrc.endsWith("/vc.svg"),
+  );
   await phone.emulateMedia({ reducedMotion: "reduce" });
   await phone.locator("#about").scrollIntoViewIfNeeded();
   const portrait = phone.locator("#home .portrait");
