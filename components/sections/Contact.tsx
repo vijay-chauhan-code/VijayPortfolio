@@ -15,10 +15,53 @@ const fields = [
   ["message", "Message", 4000],
 ] as const;
 export default function Contact() {
+  const [copy, setCopy] = useState("");
+  return (
+    <Section id="contact" title="Contact Me">
+      <div className="grid lg:has-[form]:grid-cols-[2fr_3fr] gap-8">
+        <div className="min-w-0">
+          <p>Open to full-time developer opportunities.</p>
+          <div className="flex items-center gap-1">
+            <a className="break-all accent" href={emailLink}>
+              {person.email}
+            </a>
+            <button
+              aria-label="Copy email address"
+              className="icon shrink-0"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(person.email);
+                  setCopy("Email copied.");
+                } catch {
+                  setCopy("Select the email address to copy it manually.");
+                }
+              }}
+            >
+              <Copy />
+            </button>
+          </div>
+          <div role="status" className="text-sm accent">
+            {copy}
+          </div>
+          <a
+            className="inline-block py-3"
+            href={"tel:" + person.phone.replaceAll(" ", "")}
+          >
+            {person.phone}
+          </a>
+          <p>{person.location}</p>
+          <Socials />
+        </div>
+        {/* <ContactForm /> */}
+      </div>
+    </Section>
+  );
+}
+
+export function ContactForm() {
   const confirmation = useRef<HTMLDialogElement>(null);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [feedback, setFeedback] = useState("");
-  const [copy, setCopy] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof Message, string>>>(
     {},
   );
@@ -100,121 +143,86 @@ export default function Contact() {
     }
   }
   return (
-    <Section id="contact" title="Contact Me">
-      <div className="grid lg:grid-cols-[2fr_3fr] gap-8">
-        <div className="min-w-0">
-          <p>Open to full-time developer opportunities.</p>
-          <div className="flex items-center gap-1">
-            <a className="break-all accent" href={emailLink}>
-              {person.email}
-            </a>
-            <button
-              aria-label="Copy email address"
-              className="icon shrink-0"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(person.email);
-                  setCopy("Email copied.");
-                } catch {
-                  setCopy("Select the email address to copy it manually.");
-                }
-              }}
-            >
-              <Copy />
-            </button>
-          </div>
-          <div role="status" className="text-sm accent">
-            {copy}
-          </div>
-          <a
-            className="inline-block py-3"
-            href={"tel:" + person.phone.replaceAll(" ", "")}
+    <>
+      <form
+        method="post"
+        action="/api/contact"
+        className="card inquiry"
+        noValidate
+        onChange={() => {
+          if (feedback) setFeedback("");
+        }}
+        onSubmit={submit}
+        aria-busy={isSubmitting}
+      >
+        <input hidden tabIndex={-1} autoComplete="off" name="website" />
+        <label>
+          Inquiry type
+          <select
+            disabled={isSubmitting}
+            name="category"
+            defaultValue="General Inquiry"
           >
-            {person.phone}
-          </a>
-          <p>{person.location}</p>
-          <Socials />
-        </div>
-        <form
-          method="post"
-          action="/api/contact"
-          className="card inquiry"
-          noValidate
-          onChange={() => {
-            if (feedback) setFeedback("");
-          }}
-          onSubmit={submit}
-          aria-busy={isSubmitting}
-        >
-          <input hidden tabIndex={-1} autoComplete="off" name="website" />
-          <label>
-            Inquiry type
-            <select
-              disabled={isSubmitting}
-              name="category"
-              defaultValue="General Inquiry"
-            >
-              {inquiries.map((i) => (
-                <option key={i}>{i}</option>
-              ))}
-            </select>
-          </label>
-          {fields.map(([key, label, maxLength]) => {
-            const props = {
-              name: key,
-              onChange: () => {
-                if (errors[key]) setErrors({ ...errors, [key]: undefined });
-              },
-              maxLength,
-              required: true,
-              readOnly: isSubmitting,
-              "aria-invalid": !!errors[key],
-              "aria-describedby": errors[key] ? key + "-error" : undefined,
-            };
-            return (
-              <div key={key}>
-                <label>
-                  {label}
-                  {key === "message" ? (
-                    <textarea rows={5} {...props} />
-                  ) : (
-                    <input
-                      type={key === "email" ? "email" : "text"}
-                      autoComplete={key === "subject" ? "off" : key}
-                      {...props}
-                    />
-                  )}
-                </label>
-                {errors[key] && (
-                  <span className="invalid" role="alert" id={key + "-error"}>
-                    {errors[key]}
-                  </span>
+            {inquiries.map((i) => (
+              <option key={i}>{i}</option>
+            ))}
+          </select>
+        </label>
+        {fields.map(([key, label, maxLength]) => {
+          const props = {
+            name: key,
+            onChange: () => {
+              if (errors[key]) setErrors({ ...errors, [key]: undefined });
+            },
+            maxLength,
+            required: true,
+            readOnly: isSubmitting,
+            "aria-invalid": !!errors[key],
+            "aria-describedby": errors[key] ? key + "-error" : undefined,
+          };
+          return (
+            <div key={key}>
+              <label>
+                {label}
+                {key === "message" ? (
+                  <textarea rows={5} {...props} />
+                ) : (
+                  <input
+                    type={key === "email" ? "email" : "text"}
+                    autoComplete={key === "subject" ? "off" : key}
+                    {...props}
+                  />
                 )}
-              </div>
-            );
-          })}
-          <div role="status" className="delivery">
-            {available === null
-              ? "Checking delivery availability…"
-              : !available
-                ? "The form is currently unavailable. Please email me directly."
-                : feedback}
-          </div>
-          <div className="flex items-center flex-wrap gap-5">
-            <button
-              disabled={!available || isSubmitting}
-              className="btn primary"
-              type="submit"
-            >
-              <Send />
-              {isSubmitting ? "Sending…" : "Send Message"}
-            </button>
-            <a className="accent" href={emailLink}>
-              Email directly ↗
-            </a>
-          </div>
-        </form>
-      </div>
+              </label>
+              {errors[key] && (
+                <span className="invalid" role="alert" id={key + "-error"}>
+                  {errors[key]}
+                </span>
+              )}
+            </div>
+          );
+        })}
+        <div role="status" className="delivery">
+          {available === null
+            ? "Checking delivery availability…"
+            : !available
+              ? "The form is currently unavailable. Please email me directly."
+              : feedback}
+        </div>
+        <div className="flex items-center flex-wrap gap-5">
+          <button
+            disabled={!available || isSubmitting}
+            className="btn primary"
+            type="submit"
+          >
+            <Send />
+            {isSubmitting ? "Sending…" : "Send Message"}
+          </button>
+          <a className="accent" href={emailLink}>
+            Email directly ↗
+          </a>
+        </div>
+      </form>
       <dialog
         ref={confirmation}
         className="contact-success"
@@ -234,6 +242,6 @@ export default function Contact() {
           Done
         </button>
       </dialog>
-    </Section>
+    </>
   );
 }
